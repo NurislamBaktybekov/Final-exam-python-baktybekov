@@ -44,7 +44,7 @@ The demo RLS policies permit anonymous access for this exam project. They are no
 1. In repository Settings → Pages, choose Deploy from a branch, `main`, `/ (root)`, then Save.
 2. Wait for deployment and open the published URL in a private/incognito window.
 
-**Live URL (after Pages is enabled):** https://nurislambaktybekov.github.io/Final-exam-python-baktybekov/
+**Live URL:** https://nurislambaktybekov.github.io/Final-exam-python-baktybekov/
 
 ## Self-tests
 Open `tests.html`. The page checks:
