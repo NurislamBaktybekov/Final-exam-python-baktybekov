@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Library Tracker — управление школьной библиотекой и очередью ожидания книг.">
+  <title>Library Tracker | Nurislam Baktybekov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">L<span>✳</span></span><span>LIBRARY<span class="brand-light">/TRACKER</span></span></a>
+    <div class="top-meta"><span class="status-dot"></span><span id="connectionLabel">LOCAL MODE</span><span class="meta-divider"></span><span>HISTORY COLLECTION</span></div>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span> SCHOOL LIBRARY SYSTEM · 2026</div>
+        <h1>Истории<br>должны <em>жить.</em></h1>
+        <p>Управляйте книгами, читателями и выдачей. Если книга занята — читатель встанет в очередь и получит её следующим.</p>
+        <div class="hero-tags"><span>01 / CATALOG</span><span>02 / MEMBERS</span><span>03 / WAITLIST</span></div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+        <div class="book-stack"><div class="book book-back"></div><div class="book book-mid"></div><div class="book book-front"><span>THE<br>PAST<br><b>IS A<br>STORY</b></span><i></i></div></div>
+        <div class="art-caption">ARCHIVE<br><b>№ 004</b></div><div class="art-cross">+</div>
+      </div>
+    </section>
+
+    <section class="stats-grid" aria-label="Статистика">
+      <article class="stat-card"><div class="stat-top"><span>ВСЕ КНИГИ</span><span class="stat-icon">▤</span></div><strong id="statBooks">0</strong><small>экземпляров в каталоге</small></article>
+      <article class="stat-card"><div class="stat-top"><span>ЧИТАТЕЛИ</span><span class="stat-icon">◉</span></div><strong id="statMembers">0</strong><small>зарегистрировано</small></article>
+      <article class="stat-card"><div class="stat-top"><span>НА РУКАХ</span><span class="stat-icon">↗</span></div><strong id="statLoans">0</strong><small>активных выдач</small></article>
+      <article class="stat-card stat-accent"><div class="stat-top"><span>В ОЧЕРЕДИ</span><span class="stat-icon">⌁</span></div><strong id="statWaiting">0</strong><small>ожидают книгу</small></article>
+    </section>
+
+    <section class="workspace">
+      <div class="section-heading">
+        <div><div class="eyebrow"><span class="eyebrow-line"></span> CONTROL PANEL</div><h2>Библиотека <span>в фокусе.</span></h2></div>
+        <div class="date-chip"><span class="date-pulse"></span><span id="todayLabel"></span></div>
+      </div>
+      <nav class="tabs" aria-label="Разделы">
+        <button class="tab active" data-tab="catalog"><span>▤</span> Каталог <b id="tabBookCount">0</b></button>
+        <button class="tab" data-tab="members"><span>◉</span> Читатели</button>
+        <button class="tab" data-tab="loans"><span>↗</span> Выдачи</button>
+        <button class="tab" data-tab="waitlist"><span>⌁</span> Очередь <b id="tabWaitCount">0</b></button>
+      </nav>
+
+      <div class="panel active" id="panel-catalog">
+        <div class="panel-toolbar"><div><h3>Каталог книг</h3><p>Историческая коллекция и другие издания</p></div><button class="primary-btn" id="addBookBtn">＋ <span>Добавить книгу</span></button></div>
+        <div class="search-row"><label class="searchbox"><span>⌕</span><input id="bookSearch" type="search" placeholder="Поиск по названию или автору..." aria-label="Поиск книг"></label><span class="result-count" id="bookCountLabel">0 книг</span></div>
+        <div class="table-wrap"><table><thead><tr><th>КНИГА / АВТОР</th><th>ДОСТУПНО</th><th>ВСЕГО</th><th>ОЧЕРЕДЬ</th><th>ДЕЙСТВИЕ</th></tr></thead><tbody id="booksBody"></tbody></table></div>
+        <div class="empty-state" id="booksEmpty"><span>▤</span><b>Пока нет книг</b><p>Добавьте первую книгу в каталог.</p></div>
+      </div>
+
+      <div class="panel" id="panel-members">
+        <div class="panel-toolbar"><div><h3>Читатели</h3><p>У каждого читателя может быть не более 3 активных книг</p></div><button class="primary-btn" id="addMemberBtn">＋ <span>Добавить читателя</span></button></div>
+        <div class="search-row"><label class="searchbox"><span>⌕</span><input id="memberSearch" type="search" placeholder="Найти читателя..." aria-label="Поиск читателей"></label><span class="result-count" id="memberCountLabel">0 читателей</span></div>
+        <div class="member-grid" id="membersGrid"></div><div class="empty-state" id="membersEmpty"><span>◉</span><b>Список читателей пуст</b><p>Добавьте читателя, чтобы выдавать книги.</p></div>
+      </div>
+
+      <div class="panel" id="panel-loans">
+        <div class="panel-toolbar"><div><h3>Активные выдачи</h3><p>Срок возврата — 14 дней с момента выдачи</p></div><button class="primary-btn" id="newLoanBtn">＋ <span>Выдать книгу</span></button></div>
+        <div class="search-row"><span class="result-count" id="loanCountLabel">0 активных выдач</span><span class="legend"><i class="legend-red"></i> Просрочено</span></div>
+        <div class="table-wrap"><table><thead><tr><th>КНИГА</th><th>ЧИТАТЕЛЬ</th><th>ВЫДАНА</th><th>ВЕРНУТЬ ДО</th><th>СТАТУС</th><th></th></tr></thead><tbody id="loansBody"></tbody></table></div>
+        <div class="empty-state" id="loansEmpty"><span>↗</span><b>Активных выдач нет</b><p>Здесь появятся книги, выданные читателям.</p></div>
+      </div>
+
+      <div class="panel" id="panel-waitlist">
+        <div class="panel-toolbar"><div><h3>Лист ожидания</h3><p>Когда свободных экземпляров нет, читатель попадает в очередь</p></div><button class="outline-btn" id="waitInfoBtn">Как это работает ↗</button></div>
+        <div class="notice"><span class="notice-icon">✳</span><div><b>Честная очередь</b><p>Книга автоматически предлагается первому читателю в очереди после возврата экземпляра. Порядок ожидания сохраняется.</p></div></div>
+        <div id="waitlistList" class="waitlist-list"></div><div class="empty-state" id="waitEmpty"><span>⌁</span><b>Очередь пуста</b><p>Если все экземпляры книги заняты, читатель сможет встать в очередь.</p></div>
+      </div>
+    </section>
+
+    <footer><div class="footer-brand">L<span>✳</span> / LIBRARY TRACKER</div><span>BUILT FOR READERS · HISTORY COLLECTION</span><span>PROJECT BY <b>NURISLAM BAKTYBEKOV</b></span></footer>
+  </main>
+
+  <dialog id="appDialog" class="modal"><form id="modalForm" method="dialog"><div class="modal-head"><div><div class="eyebrow"><span class="eyebrow-line"></span> LIBRARY DESK</div><h3 id="modalTitle">Добавить книгу</h3></div><button type="button" class="close-btn" id="closeModal" aria-label="Закрыть">×</button></div><div id="modalFields" class="modal-fields"></div><p id="modalError" class="form-error" role="alert"></p><div class="modal-actions"><button type="button" class="outline-btn" id="cancelModal">Отмена</button><button type="submit" class="primary-btn">Сохранить <span>↗</span></button></div></form></dialog>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="logic.js"></script><script src="config.js"></script><script src="app.js"></script>
+</body>
+</html>
