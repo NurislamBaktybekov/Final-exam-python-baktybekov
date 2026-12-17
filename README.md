@@ -27,28 +27,24 @@ A responsive school library management app with a Cyber Neon visual theme and a 
 - `app.js` — UI, data operations, rendering
 - `logic.js` — pure business rules only
 - `tests.html` — 5 self-tests
-- `supabase.sql` — database tables and demo RLS policies
-- `config.example.js` — Supabase configuration template
+- `supabase_schema.sql` — database tables and demo RLS policies
 
 ## Run locally
 Open `index.html` in a browser. The app works immediately in local mode; data is saved in that browser.
 
 ## Connect Supabase
 1. Create a project at https://supabase.com.
-2. Open SQL Editor and run all SQL from `supabase.sql`.
-3. Copy `config.example.js` to `config.js`.
-4. Add your Supabase Project URL and the **anon/public** key to `config.js`.
-5. Add `<script src="config.js"></script>` before `app.js` in `index.html` (after the Supabase CDN script).
-6. Commit and push. Never use the `service_role` key in frontend code.
+2. Open SQL Editor and run all SQL from `supabase_schema.sql`.
+3. Paste your Supabase Project URL and **anon/public** key into the `config` object near the top of `app.js`.
+4. Save and push the updated `app.js`. Never use the `service_role` key in frontend code.
 
 The demo RLS policies permit anonymous access for this exam project. They are not suitable for a production library with private reader data.
 
 ## Deploy with GitHub Pages
-1. Create a **public** GitHub repository named `final-exam-baktybekov`.
-2. Upload the project files to the repository root.
-3. In repository Settings → Pages, choose Deploy from a branch, `main`, `/ (root)`, then Save.
-4. Wait for deployment and open the published URL in a private/incognito window.
-5. Put the live URL in this README and submit both the repository and live URL in Moodle.
+1. In repository Settings → Pages, choose Deploy from a branch, `main`, `/ (root)`, then Save.
+2. Wait for deployment and open the published URL in a private/incognito window.
+
+**Live URL (after Pages is enabled):** https://nurislambaktybekov.github.io/Final-exam-python-baktybekov/
 
 ## Self-tests
 Open `tests.html`. The page checks:
@@ -64,13 +60,13 @@ Open `tests.html`. The page checks:
 - `app.js` → event handlers, rendering, localStorage/Supabase persistence
 - `logic.js` → loan limits, available copies, due dates, overdue rules, waiting queue
 - `tests.html` → five automated checks for `logic.js`
-- `supabase.sql` → database tables and Row Level Security policies
+- `supabase_schema.sql` → database tables and Row Level Security policies
 
 ## AI log (fill in with your real exam prompts)
 1. Prompt: “Build a responsive Library Tracker with books, members, loans and a waiting list.”
 2. Prompt: “Keep all business rules in a separate logic.js and create five self-tests.”
 3. Prompt: “Add Supabase tables, RLS policies and a Cyber Neon design.”
-4. AI mistake / correction: Verify Supabase config script order and test the live site in a private window. Replace this line with the actual mistake you encounter.
+4. AI mistake / correction: Use only the anon/public key in browser code; never expose the `service_role` key.
 
 ## Suggested commit plan
 Make at least 8 meaningful commits during the exam, for example:

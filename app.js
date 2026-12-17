@@ -7,7 +7,11 @@ const escapeHTML = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","
 const state = { books:[], members:[], loans:[], waiting:[] };
 let supabaseClient = null;
 let toastTimer;
-const config = window.LIBRARY_CONFIG || { url:"", anonKey:"" };
+// Paste the Supabase Project URL and anon/public key here.
+const config = {
+  url: "",
+  anonKey: ""
+};
 
 function loadLocal(){ try { const data=JSON.parse(localStorage.getItem("libraryTrackerData")||"{}"); ["books","members","loans","waiting"].forEach(k=>state[k]=Array.isArray(data[k])?data[k]:[]); } catch(e){ console.warn(e); } }
 function saveLocal(){ localStorage.setItem("libraryTrackerData",JSON.stringify(state)); }
