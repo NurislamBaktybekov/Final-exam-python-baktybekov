@@ -1,0 +1,12 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Library Tracker — Self tests</title><link rel="stylesheet" href="style.css"></head><body><main class="shell" style="padding-top:45px"><div class="eyebrow">QUALITY CHECK / 05 TESTS</div><h1 style="font-size:42px;letter-spacing:-2px">Self <em>tests.</em></h1><p style="color:#9aaa9f">Проверка бизнес-правил из logic.js без базы данных.</p><div id="results" class="waitlist-list"></div><p id="summary" style="margin-top:20px;color:var(--green);font-family:var(--mono)"></p><p><a href="index.html" style="color:var(--green)">← Вернуться в приложение</a></p></main><script src="logic.js"></script><script>
+const L=LibraryLogic, results=[];const test=(name,fn)=>{try{fn();results.push({name,ok:true})}catch(e){results.push({name,ok:false,error:e.message})}};
+const assert=(v,m)=>{if(!v)throw Error(m||"Assertion failed")};
+const book={id:"b1",title:"History",author:"A. Author",copies:1},member={id:"m1",name:"Test"};
+test("1. Due date is 14 days after borrowing",()=>assert(L.addDays("2026-12-01",14)==="2026-12-15"));
+test("2. Cannot borrow when no copy is available",()=>{const loans=[{book_id:"b1",returned_at:null}];assert(L.availableCopies(book,loans)===0);assert(!L.canBorrow(book,member,loans).ok)});
+test("3. A member cannot exceed 3 active loans",()=>{const loans=[1,2,3].map(n=>({id:"l"+n,member_id:"m1",returned_at:null}));assert(!L.canBorrow({...book,copies:10},member,loans).ok)});
+test("4. Waiting list returns the earliest request",()=>{const q=[{id:"later",book_id:"b1",requested_at:"2026-12-02"},{id:"first",book_id:"b1",requested_at:"2026-12-01"}];assert(L.nextWaiting("b1",q).id==="first")});
+test("5. Overdue status is detected",()=>assert(L.isOverdue({due_date:"2026-12-01",returned_at:null},"2026-12-02")));
+document.getElementById("results").innerHTML=results.map(r=>`<div class="wait-card"><span style="color:${r.ok?'var(--green)':'var(--red)'}">${r.ok?'PASS':'FAIL'}</span><b style="font-size:11px;flex:1">${r.name}</b><small style="color:var(--muted)">${r.error||''}</small></div>`).join("");
+const passed=results.filter(r=>r.ok).length;document.getElementById("summary").textContent=`${passed}/${results.length} TESTS PASSED`;
+</script></body></html>
